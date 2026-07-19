@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+
+# Environment and tokens
+.env
+token.json
+credentials.json
+client_secret_*.json
+
+# Local database and assets
+*.db
+assets/resume.pdf
+logs/screenshots/
+logs/review_log.md
+state/last_run.json
