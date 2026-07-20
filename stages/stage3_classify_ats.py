@@ -1,11 +1,9 @@
-import os
 from urllib.parse import urlparse
 
 def classify_ats(url: str) -> dict:
     """Classifies a URL into its corresponding ATS platform based on the domain/path."""
     parsed = urlparse(url)
     domain = parsed.netloc.lower()
-    path = parsed.path.lower()
     
     # Check Greenhouse
     if 'greenhouse.io' in domain:
@@ -14,6 +12,10 @@ def classify_ats(url: str) -> dict:
     # Check Lever
     if 'lever.co' in domain:
         return {"url": url, "platform": "lever"}
+        
+    # Check Google Forms
+    if 'forms.gle' in domain or 'docs.google.com' in domain and '/forms' in parsed.path:
+        return {"url": url, "platform": "google_form"}
         
     # Check Workday
     if 'myworkdayjobs.com' in domain:

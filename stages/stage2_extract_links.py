@@ -1,5 +1,4 @@
 import os
-import re
 import json
 from urllib.parse import urlparse
 from bs4 import BeautifulSoup
@@ -19,12 +18,12 @@ JUNK_DOMAINS = [
 def clean_url(url: str) -> str:
     """Cleans up query parameters from URLs (e.g., tracking tags)."""
     parsed = urlparse(url)
-    # Keep essential query params for greenhouse/lever if they exist, but strip tracking
-    # For simplicity, we just rebuild the URL without tracking params if they match common ones
     query_parts = []
     if parsed.query:
+        TRACKING_KEYS = {'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'utm_source_platform'}
         for param in parsed.query.split('&'):
-            if not any(track in param.lower() for track in ['utm_', 'source', 'medium', 'campaign']):
+            key = param.split('=')[0].lower() if '=' in param else param.lower()
+            if key not in TRACKING_KEYS and not key.startswith('utm_'):
                 query_parts.append(param)
     
     query = '&'.join(query_parts)

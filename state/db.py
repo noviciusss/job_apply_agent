@@ -80,4 +80,8 @@ def mark_link_processed(url: str, platform: str, status: str):
     conn.close()
 
 # Automatically initialize DB when imported
-init_db()
+try:
+    init_db()
+except Exception as e:
+    print(f"CRITICAL ERROR: Failed to initialize database at {DB_PATH}: {e}")
+    print("Please check directory write permissions.")

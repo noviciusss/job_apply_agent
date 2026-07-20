@@ -9,9 +9,11 @@ def fill_lever_form(page: Page, profile: dict) -> list:
 
     # Helper function to try filling an input
     def try_fill(selector, val, field_name):
+        if not val:
+            return False
         try:
             if page.locator(selector).count() > 0:
-                page.locator(selector).fill(val)
+                page.locator(selector).fill(str(val))
                 filled_fields.append(field_name)
                 return True
         except Exception as e:

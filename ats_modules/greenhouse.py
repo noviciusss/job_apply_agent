@@ -9,9 +9,11 @@ def fill_greenhouse_form(page: Page, profile: dict) -> list:
 
     # Helper function to try filling an input, logging success/failure
     def try_fill(selector, val, field_name):
+        if not val:
+            return False
         try:
             if page.locator(selector).count() > 0:
-                page.locator(selector).fill(val)
+                page.locator(selector).fill(str(val))
                 filled_fields.append(field_name)
                 return True
         except Exception as e:
@@ -58,13 +60,15 @@ def fill_greenhouse_form(page: Page, profile: dict) -> list:
         try:
             if page.locator(resume_sel).count() > 0:
                 # Get the first visible file input
+                found = False
                 for i in range(page.locator(resume_sel).count()):
                     el = page.locator(resume_sel).nth(i)
                     if el.is_visible():
                         el.set_input_files(resume_path)
                         filled_fields.append("resume")
+                        found = True
                         break
-                else:
+                if not found:
                     # Fallback to setting on first element regardless
                     page.locator(resume_sel).first.set_input_files(resume_path)
                     filled_fields.append("resume")

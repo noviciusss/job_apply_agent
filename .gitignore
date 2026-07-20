@@ -10,10 +10,12 @@ venv/
 token.json
 credentials.json
 client_secret_*.json
+profile.json
 
 # Local database and assets
 *.db
 assets/resume.pdf
+*.pdf
 logs/screenshots/
 logs/review_log.md
 state/last_run.json

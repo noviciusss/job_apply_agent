@@ -5,7 +5,7 @@ import json
 from dotenv import load_dotenv
 from playwright.sync_api import sync_playwright
 
-from state.db import mark_email_processed, mark_link_processed, is_link_processed, get_link_status
+from state.db import mark_email_processed, mark_link_processed, is_link_processed
 from stages.stage1_fetch_mail import fetch_emails, fetch_email_content, get_gmail_service
 from stages.stage2_extract_links import extract_and_classify_links
 from stages.stage3_classify_ats import classify_ats
@@ -88,7 +88,7 @@ def run_pipeline(args):
             ats_info = classify_ats(url)
             platform = ats_info["platform"]
             
-            if platform in ["greenhouse", "lever"]:
+            if platform in ["greenhouse", "lever", "google_form"]:
                 playable_links.append((url, platform))
             else:
                 print(f"\n[!] Skipping auto-fill for {url} (Platform: {platform} is not supported in v1)")

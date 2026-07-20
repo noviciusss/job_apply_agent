@@ -3,12 +3,19 @@ import json
 from playwright.sync_api import sync_playwright, Page
 from ats_modules.greenhouse import fill_greenhouse_form
 from ats_modules.lever import fill_lever_form
+from ats_modules.google_form import fill_google_form
 
 def get_profile() -> dict:
     """Reads and returns the profile configuration."""
-    profile_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'profile.json')
+    base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
+    profile_path = os.path.join(base_dir, 'profile.json')
     if not os.path.exists(profile_path):
-        raise FileNotFoundError(f"Profile configuration file not found at {profile_path}")
+        # Fallback to look for profile.json.example if profile.json is not created yet (for testing)
+        alt_path = os.path.join(base_dir, 'profile.json.example')
+        if os.path.exists(alt_path):
+            profile_path = alt_path
+        else:
+            raise FileNotFoundError(f"Profile configuration file not found at {profile_path}")
     with open(profile_path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
@@ -25,6 +32,8 @@ def fill_job_form(page: Page, url: str, platform: str) -> dict:
         result = fill_greenhouse_form(page, profile)
     elif platform == "lever":
         result = fill_lever_form(page, profile)
+    elif platform == "google_form":
+        result = fill_google_form(page, profile)
     else:
         result = {
             "success": False,

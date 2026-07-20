@@ -125,13 +125,13 @@ def fetch_emails(limit=10):
     sender_filter = os.getenv("GMAIL_SENDER_FILTER", "placementoffice@vitbhopal.ac.in")
     subject_filter = os.getenv("GMAIL_SUBJECT_FILTER", "")
     
-    # Check if user has fallback mock emails
     mock_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'test_emails')
-    if not os.path.exists('credentials.json') and not os.path.exists('token.json'):
+    
+    def load_mocks():
         if os.path.exists(mock_dir):
             mock_files = [f for f in os.listdir(mock_dir) if f.endswith('.json') or f.endswith('.html')]
             if mock_files:
-                print(f"Gmail credentials not found. Loading mock emails from {mock_dir} instead...")
+                print(f"Loading mock emails from {mock_dir}...")
                 emails = []
                 for f in mock_files:
                     path = os.path.join(mock_dir, f)
@@ -149,30 +149,35 @@ def fetch_emails(limit=10):
                                 "text_body": "Mock content"
                             })
                 return emails[:limit]
-        
-        # If no mocks are available, raise instructions
+        return None
+
+    # Check if credentials are set up; if not, immediately try mock fallback
+    if not os.path.exists('credentials.json') and not os.path.exists('token.json'):
+        mocks = load_mocks()
+        if mocks is not None:
+            print("Gmail credentials not found. Using offline mock mode.")
+            return mocks
         raise FileNotFoundError(
             "credentials.json not found!\n"
             "Please create 'credentials.json' to authenticate with Gmail API, OR create a directory named 'test_emails' "
             "with raw email .html files or .json mock files for offline development."
         )
 
-    # If credentials exist, use standard Gmail fetch
-    service = get_gmail_service()
-    query = f"from:{sender_filter}"
-    if subject_filter:
-        query += f" subject:({subject_filter})"
-        
-    print(f"Searching Gmail query: {query}")
-    
+    # Try standard Gmail fetch
     try:
+        service = get_gmail_service()
+        query = f"from:{sender_filter}"
+        if subject_filter:
+            query += f" subject:({subject_filter})"
+            
+        print(f"Searching Gmail query: {query}")
+        
         results = service.users().messages().list(userId='me', q=query, maxResults=limit).execute()
         messages = results.get('messages', [])
         
         emails = []
         for msg in messages:
             msg_id = msg['id']
-            # Import state database locally to avoid circular dependencies
             from state.db import is_email_processed
             if is_email_processed(msg_id):
                 continue
@@ -183,8 +188,12 @@ def fetch_emails(limit=10):
                 emails.append(email_data)
                 
         return emails
-    except HttpError as error:
+    except Exception as error:
         print(f"An error occurred fetching messages from Gmail API: {error}")
+        mocks = load_mocks()
+        if mocks is not None:
+            print("Falling back to offline mock emails.")
+            return mocks
         return []
 
 if __name__ == '__main__':
