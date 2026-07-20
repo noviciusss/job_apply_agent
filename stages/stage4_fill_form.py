@@ -25,8 +25,8 @@ def fill_job_form(page: Page, url: str, platform: str) -> dict:
     print(f"Navigating to {url}...")
     page.goto(url)
     
-    # Let the page load completely
-    page.wait_for_load_state("networkidle")
+    # Let the page load completely (use domcontentloaded as networkidle hangs on some tracking/analytics scripts)
+    page.wait_for_load_state("domcontentloaded")
     
     if platform == "greenhouse":
         result = fill_greenhouse_form(page, profile)

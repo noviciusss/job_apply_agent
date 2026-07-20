@@ -13,7 +13,7 @@ def fill_lever_form(page: Page, profile: dict) -> list:
             return False
         try:
             if page.locator(selector).count() > 0:
-                page.locator(selector).fill(str(val))
+                page.locator(selector).first.fill(str(val))
                 filled_fields.append(field_name)
                 return True
         except Exception as e:
